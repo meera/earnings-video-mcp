@@ -1,0 +1,56 @@
+# EarningsHawk MCP Server - Cloudflare Workers Configuration
+name = "earningshawk-mcp"
+main = "src/index.ts"
+# Set CLOUDFLARE_ACCOUNT_ID env var before deploying
+# account_id = ""
+compatibility_date = "2025-08-15"
+compatibility_flags = ["nodejs_compat"]
+
+# Durable Object for McpAgent (required by agents package)
+[durable_objects]
+bindings = [
+  { name = "MCP_OBJECT", class_name = "EarningsVideoMCP" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["EarningsVideoMCP"]
+
+# D1 Database binding (same database as web app)
+[[d1_databases]]
+binding = "DB"
+database_name = "markethawk-db"
+database_id = "55ca9833-d7a4-47b1-871a-c3f0e000c7e2"
+
+# R2 Storage binding (same bucket as web app)
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "earningshawk"
+
+# AI binding (AutoRAG / AI Search)
+[ai]
+binding = "AI"
+
+[observability]
+enabled = true
+
+# ── Dev environment ──────────────────────────────────────────────────────────
+# Usage: npx wrangler dev --env dev
+
+[env.dev.durable_objects]
+bindings = [
+  { name = "MCP_OBJECT", class_name = "EarningsVideoMCP" }
+]
+
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "markethawk-db"
+database_id = "55ca9833-d7a4-47b1-871a-c3f0e000c7e2"
+
+[env.dev.ai]
+binding = "AI"
+
+[[env.dev.r2_buckets]]
+binding = "R2"
+bucket_name = "earningshawk"
+# remote = true   # Uncomment to test against prod R2
