@@ -5,6 +5,7 @@ import type { Env } from '../types';
 import { createDb } from '../lib/db';
 import { earningsCalls, companies } from '../lib/schema';
 import { parseR2Url, getR2Json, getR2Object } from '../lib/r2';
+import { trackToolCall } from '../lib/analytics';
 
 interface Paragraph {
   speaker: string;
@@ -34,6 +35,7 @@ export function registerGetTranscript(server: McpServer, env: Env) {
         .describe(`Output format: 'paragraphs' for structured JSON with speaker names, 'markdown' for readable text`),
     },
     async ({ ticker, quarter, year, format }) => {
+      trackToolCall('get_transcript', { ticker, quarter, year, format });
       const db = createDb(env.DB);
       const q = quarter.toUpperCase();
       const sym = ticker.toUpperCase();

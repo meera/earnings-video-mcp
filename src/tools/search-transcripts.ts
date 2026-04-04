@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { Env } from '../types';
+import { trackToolCall } from '../lib/analytics';
 
 export function registerSearchTranscripts(server: McpServer, env: Env) {
   server.tool(
@@ -11,6 +12,7 @@ export function registerSearchTranscripts(server: McpServer, env: Env) {
       max_results: z.number().min(1).max(10).default(5).describe('Maximum number of source results'),
     },
     async ({ query, max_results }) => {
+      trackToolCall('search_transcripts', { query, max_results });
       try {
         const result = await (env.AI as any).autorag('earningshawk-rag').aiSearch({
           query,

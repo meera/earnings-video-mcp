@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import type { Env } from '../types';
 import { createDb } from '../lib/db';
 import { companies } from '../lib/schema';
+import { trackToolCall } from '../lib/analytics';
 
 export function registerGetCompany(server: McpServer, env: Env) {
   server.tool(
@@ -14,6 +15,7 @@ export function registerGetCompany(server: McpServer, env: Env) {
       slug: z.string().optional().describe('Company slug (e.g., nvidia)'),
     },
     async ({ ticker, slug }) => {
+      trackToolCall('get_company', { ticker, slug });
       if (!ticker && !slug) {
         return { content: [{ type: 'text' as const, text: 'Error: provide either ticker or slug' }] };
       }

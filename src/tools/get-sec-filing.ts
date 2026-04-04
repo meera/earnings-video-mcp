@@ -4,6 +4,7 @@ import { eq, and, desc } from 'drizzle-orm';
 import type { Env } from '../types';
 import { createDb } from '../lib/db';
 import { secFilings } from '../lib/schema';
+import { trackToolCall } from '../lib/analytics';
 
 export function registerGetSecFiling(server: McpServer, env: Env) {
   server.tool(
@@ -16,6 +17,7 @@ export function registerGetSecFiling(server: McpServer, env: Env) {
       fiscal_quarter: z.string().optional().describe('Fiscal quarter (Q1-Q4). Required for 10-Q.'),
     },
     async ({ ticker, form_type, fiscal_year, fiscal_quarter }) => {
+      trackToolCall('get_sec_filing', { ticker, form_type, fiscal_year, fiscal_quarter });
       const db = createDb(env.DB);
       const sym = ticker.toUpperCase();
 

@@ -5,6 +5,7 @@ import type { Env } from '../types';
 import { createDb } from '../lib/db';
 import { earningsCalls, companies } from '../lib/schema';
 import { getR2Json } from '../lib/r2';
+import { trackToolCall } from '../lib/analytics';
 
 export function registerGetInsights(server: McpServer, env: Env) {
   server.tool(
@@ -16,6 +17,7 @@ export function registerGetInsights(server: McpServer, env: Env) {
       year: z.number().describe('Year (e.g., 2025)'),
     },
     async ({ ticker, quarter, year }) => {
+      trackToolCall('get_insights', { ticker, quarter, year });
       const db = createDb(env.DB);
       const q = quarter.toUpperCase();
       const sym = ticker.toUpperCase();

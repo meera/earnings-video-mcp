@@ -4,6 +4,7 @@ import { eq, and, desc } from 'drizzle-orm';
 import type { Env } from '../types';
 import { createDb } from '../lib/db';
 import { earningsCalls, companies } from '../lib/schema';
+import { trackToolCall } from '../lib/analytics';
 
 export function registerListEarnings(server: McpServer, env: Env) {
   server.tool(
@@ -16,6 +17,7 @@ export function registerListEarnings(server: McpServer, env: Env) {
       limit: z.number().min(1).max(50).default(20).describe('Max results'),
     },
     async ({ ticker, year, quarter, limit }) => {
+      trackToolCall('list_earnings_calls', { ticker, year, quarter });
       const db = createDb(env.DB);
 
       const conditions = [];
